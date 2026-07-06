@@ -1,0 +1,38 @@
+digraph Architecture {
+  rankdir=TB;
+  graph [fontname="Helvetica", bgcolor="white", pad=0.4, splines=ortho];
+  node [fontname="Helvetica", shape=box, style="rounded,filled", fontsize=11, margin="0.2,0.12"];
+  edge [fontname="Helvetica", fontsize=10, color="#656B85"];
+
+  subgraph cluster_client {
+    label="Client"; style=dashed; color="#DFE3EE";
+    Browser [label="React SPA (Vite)\nKanban / Calendar / List\nRCA workflow, Dashboard", fillcolor="#EEF0F6"];
+  }
+
+  subgraph cluster_api {
+    label="Application tier - monolith (Node.js / Express)"; style=dashed; color="#DFE3EE";
+    API [label="REST API\nauth, projects, tasks, rcas,\nnotifications, dashboard, export", fillcolor="#3B5BDB", fontcolor=white];
+    NotifSvc [label="Notification Service\n(single event pipeline,\ndedup, opt-out)", fillcolor="#12B8A6", fontcolor=white];
+    ActivitySvc [label="Activity Log Service\n(append-only audit trail)", fillcolor="#12172B", fontcolor=white];
+  }
+
+  subgraph cluster_data {
+    label="Data tier"; style=dashed; color="#DFE3EE";
+    Mongo [label="MongoDB\n(documents: Project, Task,\nRCA, Notification, ActivityLog...)", shape=cylinder, fillcolor="#EEF0F6"];
+    ObjStore [label="Object Storage (S3-compatible)\nAttachment binary content", shape=cylinder, fillcolor="#EEF0F6"];
+  }
+
+  subgraph cluster_ext {
+    label="External"; style=dashed; color="#DFE3EE";
+    SMTP [label="SMTP provider\n(email delivery)", fillcolor="#D98A2B", fontcolor=white];
+  }
+
+  Browser -> API [label="HTTPS / JSON\n+ JWT bearer token"];
+  API -> Mongo [label="Mongoose ODM"];
+  API -> NotifSvc [label="on task/RCA events"];
+  API -> ActivitySvc [label="on every state change"];
+  NotifSvc -> Mongo [label="log before dispatch"];
+  NotifSvc -> SMTP [label="email channel"];
+  ActivitySvc -> Mongo;
+  API -> ObjStore [label="presigned upload/download\n(metadata only in Mongo)"];
+}

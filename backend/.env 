@@ -1,0 +1,12 @@
+MONGO_URI=mongodb+srv://arunananthula:PUT_REAL_PASSWORD_HERE@cluster0.y8vbdys.mongodb.net/teamflow?retryWrites=true&w=majority&appName=Cluster0
+JWT_SECRET=teamflow_super_secret_2026_xyz789
+JWT_EXPIRES_IN=7d
+
+# Email (used by the notification pipeline; safe to leave blank in dev - emails will be logged instead of sent)
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+EMAIL_FROM=TeamFlow <no-reply@teamflow.dev>
+
+CLIENT_ORIGIN=http://localhost:5173

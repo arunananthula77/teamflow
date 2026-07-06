@@ -1,0 +1,18 @@
+digraph RCALifecycle {
+  rankdir=LR;
+  graph [fontname="Helvetica", bgcolor="white", pad=0.3];
+  node [fontname="Helvetica", shape=box, style="rounded,filled", fillcolor="#EEF0F6", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10, color="#656B85"];
+
+  draft [label="draft\n(sections editable)"];
+  submitted [label="submitted\n(reviewers assigned)"];
+  under_review [label="under_review\n(awaiting decisions)"];
+  closed_approved [label="closed_approved", fillcolor="#12B886", fontcolor=white];
+  closed_rejected [label="closed_rejected", fillcolor="#E0435B", fontcolor=white];
+
+  draft -> submitted [label="submit(reviewerIds)\n>=1 reviewer required"];
+  submitted -> under_review [label="notifications dispatched"];
+  under_review -> under_review [label="reviewer decides\n(not all reviewers done yet)"];
+  under_review -> closed_approved [label="all reviewers decided\nAND all approved"];
+  under_review -> closed_rejected [label="all reviewers decided\nAND >=1 rejected"];
+}

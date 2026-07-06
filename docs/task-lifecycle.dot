@@ -1,0 +1,19 @@
+digraph TaskLifecycle {
+  rankdir=LR;
+  graph [fontname="Helvetica", bgcolor="white", pad=0.3];
+  node [fontname="Helvetica", shape=box, style="rounded,filled", fillcolor="#EEF0F6", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10, color="#3B5BDB"];
+
+  backlog -> todo;
+  todo -> in_progress;
+  todo -> blocked;
+  todo -> backlog;
+  in_progress -> in_review;
+  in_progress -> blocked;
+  in_progress -> todo;
+  in_review -> in_progress;
+  in_review -> done [color="#12B886"];
+  blocked -> todo;
+  blocked -> in_progress;
+  done -> in_progress [label="reopen", color="#D98A2B"];
+}

@@ -1,0 +1,100 @@
+digraph ERD {
+  rankdir=LR;
+  graph [fontname="Helvetica", bgcolor="white", pad=0.3];
+  node [shape=plaintext, fontname="Helvetica"];
+  edge [fontname="Helvetica", fontsize=10, color="#3B5BDB"];
+
+  User [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#3B5BDB"><font color="white"><b>User</b></font></td></tr>
+      <tr><td align="left">name, email, passwordHash</td></tr>
+      <tr><td align="left">role, theme, emailOptOut</td></tr>
+    </table>>];
+
+  Project [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#3B5BDB"><font color="white"><b>Project</b></font></td></tr>
+      <tr><td align="left">name, key, description</td></tr>
+      <tr><td align="left">members[] (user, projectRole, viewPreference)</td></tr>
+    </table>>];
+
+  Task [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#12B8A6"><font color="white"><b>Task</b></font></td></tr>
+      <tr><td align="left">title, description, status, priority</td></tr>
+      <tr><td align="left">assignee, dueDate, parentTask</td></tr>
+      <tr><td align="left">linkedProjects[] (cross-project tracking)</td></tr>
+    </table>>];
+
+  TaskRelation [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#12B8A6"><font color="white"><b>TaskRelation</b></font></td></tr>
+      <tr><td align="left">task blocks relatedTask</td></tr>
+    </table>>];
+
+  Attachment [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#656B85"><font color="white"><b>Attachment</b></font></td></tr>
+      <tr><td align="left">parentType/parentId (task or rca)</td></tr>
+      <tr><td align="left">fileName, mimeType, storageKey</td></tr>
+    </table>>];
+
+  Comment [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#656B85"><font color="white"><b>Comment</b></font></td></tr>
+      <tr><td align="left">parentType/parentId (task or rca)</td></tr>
+      <tr><td align="left">author, body, mentions[]</td></tr>
+    </table>>];
+
+  RCA [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#D9432B"><font color="white"><b>RCA</b></font></td></tr>
+      <tr><td align="left">title, severity, status</td></tr>
+      <tr><td align="left">assignedReviewers[], relatedTask</td></tr>
+    </table>>];
+
+  RCASection [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#D9432B"><font color="white"><b>RCASection</b></font></td></tr>
+      <tr><td align="left">type (timeline / factors / actions / measures)</td></tr>
+      <tr><td align="left">content</td></tr>
+    </table>>];
+
+  Review [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#D9432B"><font color="white"><b>Review</b></font></td></tr>
+      <tr><td align="left">reviewer, decision (approved/rejected)</td></tr>
+      <tr><td align="left">comment (mandatory)</td></tr>
+    </table>>];
+
+  Notification [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#D98A2B"><font color="white"><b>Notification</b></font></td></tr>
+      <tr><td align="left">recipient, event, channel</td></tr>
+      <tr><td align="left">status, dedupKey, read</td></tr>
+    </table>>];
+
+  ActivityLog [label=<
+    <table border="1" cellborder="0" cellspacing="0" bgcolor="#EEF0F6">
+      <tr><td bgcolor="#12172B"><font color="white"><b>ActivityLog</b></font></td></tr>
+      <tr><td align="left">actor, entityType/entityId</td></tr>
+      <tr><td align="left">action, context (append-only)</td></tr>
+    </table>>];
+
+  User -> Project [label="member of  (M:N)"];
+  Project -> Task [label="contains  (1:N)"];
+  Task -> Task [label="parentTask  (1:N)"];
+  Task -> TaskRelation [label="1:N"];
+  TaskRelation -> Task [label="blocks  (N:1)"];
+  Task -> Attachment [label="1:N"];
+  Task -> Comment [label="1:N"];
+  Project -> RCA [label="contains  (1:N)"];
+  Task -> RCA [label="relatedTask (0..1)", style=dashed];
+  RCA -> RCASection [label="1:4 (fixed sections)"];
+  RCA -> Review [label="1:N (one per reviewer)"];
+  RCA -> Attachment [label="1:N"];
+  RCA -> Comment [label="1:N"];
+  User -> Review [label="decides"];
+  User -> Notification [label="recipient  (1:N)"];
+  Project -> ActivityLog [label="1:N (audit trail)"];
+}
